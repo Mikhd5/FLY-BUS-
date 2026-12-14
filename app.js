@@ -403,19 +403,22 @@
     event.preventDefault();
     if (!validateForm(passengerForm)) return;
     const data = new FormData(passengerForm);
+    const passengerCount = passengerForm.elements.passengers.selectedOptions[0]?.textContent || data.get('passengers');
     const fields = [
-      '🚐 НОВА ЗАЯВКА НА ПОЇЗДКУ — FLY BUS',
+      'Вітаю! Хочу забронювати поїздку з FLY BUS.',
       '',
+      'ДЕТАЛІ ПОЇЗДКИ',
+      line('Маршрут', data.get('from') + ' → ' + data.get('to')),
       line('Напрямок', data.get('direction')),
-      line('Звідки', data.get('from')),
-      line('Куди', data.get('to')),
-      line('Бажана дата', formatDate(data.get('date'))),
-      line('Кількість пасажирів', passengerForm.elements.passengers.selectedOptions[0]?.textContent || data.get('passengers')),
+      line('Дата виїзду', formatDate(data.get('date'))),
+      line('Пасажири', passengerCount),
+      '',
+      'КОНТАКТНІ ДАНІ',
       line('Ім’я', data.get('name')),
-      line('Телефон клієнта', data.get('phone')),
+      line('Телефон', data.get('phone')),
       line('Коментар', data.get('comment')),
       '',
-      'Прошу підтвердити можливість поїздки та уточнити деталі.'
+      'Будь ласка, повідомте про наявність вільних місць і підтвердіть деталі поїздки. Дякую!'
     ].filter(value => value !== null);
     openWhatsApp(fields.join('\n'), $('#passengerFeedback'));
   });
@@ -426,21 +429,24 @@
     if (!validateForm(parcelForm)) return;
     const data = new FormData(parcelForm);
     const fields = [
-      '📦 НОВА ЗАЯВКА НА ДОСТАВКУ ПОСИЛКИ — FLY BUS',
+      'Вітаю! Хочу оформити доставку посилки через FLY BUS.',
       '',
+      'ДЕТАЛІ ДОСТАВКИ',
+      line('Маршрут', data.get('from') + ' → ' + data.get('to')),
       line('Напрямок', data.get('direction')),
-      line('Місто відправлення', data.get('from')),
-      line('Місто отримання', data.get('to')),
-      line('Орієнтовна вага', data.get('weight')),
+      line('Вага', data.get('weight')),
       line('Вміст посилки', data.get('contents')),
       '',
-      line('Відправник', data.get('sender')),
-      line('Телефон відправника', data.get('senderPhone')),
-      line('Отримувач', data.get('recipient')),
-      line('Телефон отримувача', data.get('recipientPhone')),
+      'ВІДПРАВНИК',
+      line('Ім’я', data.get('sender')),
+      line('Телефон', data.get('senderPhone')),
+      '',
+      'ОТРИМУВАЧ',
+      line('Ім’я', data.get('recipient')),
+      line('Телефон', data.get('recipientPhone')),
       line('Додаткова інформація', data.get('comment')),
       '',
-      'Прошу уточнити можливість, умови та вартість доставки.'
+      'Будь ласка, повідомте про можливість доставки, її вартість та умови. Дякую!'
     ].filter(value => value !== null);
     openWhatsApp(fields.join('\n'), $('#parcelFeedback'));
   });
