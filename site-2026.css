@@ -2091,3 +2091,240 @@ main, section, header, footer, .container, .hero-grid, .booking-grid,
   .service-card h3 { font-size: 27px; }
   .service-card p { font-size: 12px; }
 }
+
+
+/* FLY BUS interaction system — consistent vector icons, controls and touch states. */
+:root {
+  --fb-ink: #49393b;
+  --fb-muted: #806f6c;
+  --fb-rose: #a9756e;
+  --fb-rose-dark: #895b55;
+  --fb-rose-line: rgba(169,117,110,.24);
+  --fb-cream: #fffaf7;
+}
+.ui-icon-wrap, .button-icon, .link-icon, .service-icon, .route-card-icon, .direct-contact-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.ui-icon-wrap svg, .button-icon svg, .link-icon svg, .service-icon svg,
+.route-card-icon svg, .direct-contact-icon svg, .text-arrow-down svg,
+.form-tab svg, .check-mark svg, .whatsapp-mark {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(169,117,110,.42);
+  outline-offset: 3px;
+}
+.button {
+  min-height: 54px;
+  gap: 14px;
+  padding-inline: 22px;
+  border-radius: 16px;
+  font-size: 14px;
+  letter-spacing: 0;
+  box-shadow: 0 8px 22px rgba(87,58,56,.10);
+  transition: transform .24s cubic-bezier(.2,.7,.2,1), box-shadow .24s ease, background .24s ease, border-color .24s ease;
+}
+.button:active { transform: translateY(1px) scale(.99); box-shadow: 0 4px 12px rgba(87,58,56,.10); }
+.button .button-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 11px;
+  color: inherit;
+  background: rgba(255,255,255,.14);
+}
+.button .button-icon svg { width: 18px; height: 18px; }
+.button-light .button-icon, .button-dark .button-icon {
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.13);
+}
+.nav-cta { min-height: 46px; gap: 10px; }
+.nav-cta .ui-icon-wrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: currentColor;
+  background: rgba(255,255,255,.14);
+}
+.nav-cta .ui-icon-wrap svg { width: 16px; height: 16px; }
+.text-link { min-height: 44px; gap: 10px; }
+.text-link .link-icon, .text-link .text-arrow-down {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(169,117,110,.25);
+  border-radius: 10px;
+  background: rgba(255,250,247,.7);
+}
+.text-link .link-icon svg, .text-link .text-arrow-down svg { width: 16px; height: 16px; }
+.text-link:hover .link-icon svg { transform: translate(2px,-2px); }
+.text-link .link-icon svg, .text-link .text-arrow-down svg { transition: transform .22s ease; }
+.text-link:hover .text-arrow-down svg { transform: translateY(3px); }
+.arrow-link {
+  min-height: 44px;
+  gap: 10px;
+  color: var(--fb-rose-dark);
+  font-size: 13px;
+  font-weight: 760;
+  line-height: 1.35;
+}
+.arrow-link .link-icon {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(169,117,110,.28);
+  border-radius: 11px;
+  background: rgba(255,250,247,.76);
+  box-shadow: 0 4px 12px rgba(97,64,59,.06);
+  transition: transform .22s ease, background .22s ease;
+}
+.arrow-link .link-icon svg { width: 16px; height: 16px; }
+.arrow-link:hover .link-icon { transform: translate(2px,-2px); background: #fff; }
+
+.service-card__top { gap: 16px; }
+.service-number { font-size: 11px; letter-spacing: .16em; }
+.service-icon {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--fb-rose-line);
+  border-radius: 17px;
+  color: var(--fb-rose-dark);
+  background: rgba(255,250,247,.82);
+  box-shadow: 0 7px 20px rgba(112,72,67,.07), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(12px);
+}
+.service-icon svg { width: 23px; height: 23px; stroke-width: 1.65; }
+.route-card-icon, .direct-contact-icon {
+  border-radius: 14px;
+  color: var(--fb-rose-dark);
+  background: #f5e4df;
+}
+.route-card-icon svg, .direct-contact-icon svg { width: 19px; height: 19px; }
+.check-mark { display: inline-grid; place-items: center; }
+.check-mark svg { width: 17px; height: 17px; }
+.form-tabs { padding: 5px; gap: 7px; border: 1px solid rgba(169,117,110,.12); }
+.form-tab {
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  gap: 9px;
+  font-size: 13px;
+}
+.form-tab svg { width: 19px; height: 19px; color: var(--fb-rose); }
+.form-tab.is-active {
+  border-color: rgba(169,117,110,.18);
+  color: var(--fb-ink);
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(91,61,57,.07);
+}
+.field input, .field select, .field textarea { border-radius: 14px; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: #bf928a;
+  box-shadow: 0 0 0 4px rgba(191,146,138,.13);
+}
+.button-submit { border-radius: 15px; }
+.whatsapp-float {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.54);
+  border-radius: 20px;
+  color: #fff;
+  background: #71877d;
+  box-shadow: 0 12px 30px rgba(54,65,58,.23), inset 0 1px 0 rgba(255,255,255,.28);
+  transition: transform .25s cubic-bezier(.2,.7,.2,1), opacity .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.whatsapp-float:hover { transform: translateY(-3px); background: #60796e; box-shadow: 0 16px 34px rgba(54,65,58,.26); }
+.whatsapp-float:active { transform: scale(.96); }
+.whatsapp-float .whatsapp-mark { width: 27px; height: 27px; stroke-width: 1.65; }
+.whatsapp-float b { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.parcel-art { display: grid; place-items: center; transform: none; }
+.parcel-illustration { display: block; width: 100%; height: 100%; overflow: visible; }
+.service-card--parcel::before {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgba(255,255,255,.72), transparent 30%),
+    radial-gradient(ellipse at 12% 100%, rgba(216,166,157,.20), transparent 46%),
+    linear-gradient(140deg, rgba(255,255,255,.22), transparent 65%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { transform: translateY(-2px); box-shadow: 0 13px 28px rgba(87,58,56,.14); }
+  .service-icon { transition: transform .28s ease, box-shadow .28s ease; }
+  .service-card:hover .service-icon { transform: translateY(-2px) rotate(-3deg); box-shadow: 0 10px 24px rgba(112,72,67,.11); }
+}
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .service-card {
+    min-height: 398px;
+    padding: 25px 22px 27px;
+  }
+  .service-card__body {
+    width: 66%;
+    max-width: 66%;
+    padding-top: 38px;
+  }
+  .service-card h3 {
+    max-width: 12ch;
+    margin-bottom: 15px;
+    font-size: clamp(27px, 7vw, 33px);
+    line-height: 1.12;
+  }
+  .service-card p {
+    max-width: 24ch;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.68;
+  }
+  .service-card__visual {
+    width: 40%;
+    height: 63%;
+    border-radius: 46% 0 24px 0;
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.24) 23%, #000 62%);
+  }
+  .service-card__visual img { object-position: 55% center; }
+  .service-card--parcel .service-card__body { width: 62%; max-width: 62%; }
+  .service-card--parcel .parcel-art {
+    width: 40%;
+    height: 43%;
+    right: 3%;
+    bottom: 5%;
+  }
+  .service-card--parcel p { max-width: 23ch; }
+  .arrow-link { max-width: 100%; font-size: 12px; }
+  .service-icon { width: 50px; height: 50px; border-radius: 16px; }
+  .button { min-height: 52px; border-radius: 15px; }
+  .whatsapp-float {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+  }
+  .whatsapp-float .whatsapp-mark { width: 25px; height: 25px; }
+}
+
+@media (max-width: 420px) {
+  .service-card { min-height: 390px; padding-inline: 20px; }
+  .service-card__body { width: 65%; max-width: 65%; }
+  .service-card--parcel .service-card__body { width: 61%; max-width: 61%; }
+  .service-card p { max-width: 22ch; font-size: 12.5px; }
+  .service-card--parcel .parcel-art { width: 39%; height: 41%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .service-card, .service-icon, .whatsapp-float,
+  .arrow-link .link-icon, .text-link .link-icon, .text-link .text-arrow-down {
+    transition: none !important;
+  }
+}
