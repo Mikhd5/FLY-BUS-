@@ -1897,3 +1897,23 @@ main, section, header, footer, .container, .hero-grid, .booking-grid,
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+
+/* Seamless mobile hero loop: use the matching poster as a brief visual bridge. */
+.hero-loop-cover {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #443536;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: opacity 420ms ease-in-out;
+  will-change: opacity;
+}
+.hero-loop-cover.is-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-loop-cover { transition: none; }
+}
