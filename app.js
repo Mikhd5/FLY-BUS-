@@ -283,20 +283,17 @@
   requiredTextFields.forEach(input => {
     const validate = () => {
       const value = input.value.trim();
+      let error = '';
       if (!value) {
-        input.setCustomValidity('Будь ласка, заповніть це поле.');
-        return;
-      }
-      if (input.type === 'tel') {
+        error = 'Будь ласка, заповніть це поле.';
+      } else if (input.type === 'tel') {
         const digits = value.replace(/\D/g, '');
-        input.setCustomValidity(
-          digits.length >= 7 && digits.length <= 15
-            ? ''
-            : 'Вкажіть коректний номер: від 7 до 15 цифр.'
-        );
-        return;
+        if (digits.length < 7 || digits.length > 15) {
+          error = 'Вкажіть коректний номер: від 7 до 15 цифр.';
+        }
       }
-      input.setCustomValidity('');
+      input.setCustomValidity(error);
+      input.setAttribute('aria-invalid', String(Boolean(error)));
     };
     input.addEventListener('input', validate);
     input.addEventListener('blur', validate);
