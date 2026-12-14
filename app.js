@@ -81,6 +81,38 @@
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Desktop hero video is loaded only on desktop and only when motion is allowed.
+  // Mobile keeps its own optimized background; the rest of the page stays shared.
+  const desktopHeroVideo = $('#desktopHeroVideo');
+  const desktopHeroQuery = window.matchMedia('(min-width: 761px)');
+  const syncDesktopHeroVideo = () => {
+    if (!desktopHeroVideo) return;
+    const shouldPlay = desktopHeroQuery.matches &&
+      !reducedMotionQuery.matches &&
+      navigator.connection?.saveData !== true;
+
+    if (shouldPlay) {
+      if (!desktopHeroVideo.getAttribute('src')) {
+        desktopHeroVideo.src = desktopHeroVideo.dataset.desktopSrc;
+        desktopHeroVideo.load();
+      }
+      const playAttempt = desktopHeroVideo.play();
+      if (playAttempt && typeof playAttempt.catch === 'function') {
+        playAttempt.catch(() => desktopHeroVideo.classList.add('is-static'));
+      }
+    } else {
+      desktopHeroVideo.pause();
+      if (desktopHeroVideo.hasAttribute('src')) {
+        desktopHeroVideo.removeAttribute('src');
+        desktopHeroVideo.load();
+      }
+    }
+  };
+  syncDesktopHeroVideo();
+  desktopHeroQuery.addEventListener?.('change', syncDesktopHeroVideo);
+  reducedMotionQuery.addEventListener?.('change', syncDesktopHeroVideo);
+  navigator.connection?.addEventListener?.('change', syncDesktopHeroVideo);
   const HERO_LOOP_FADE_MS = 420;
   let heroLoopCover = null;
   let heroLoopTransitioning = false;
