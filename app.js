@@ -76,31 +76,46 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
-  // Mobile hero video: hide the hard loop cut behind a short poster fade.
-  // The poster is used as a visual bridge while the video seeks back to its first frame.
+  // Mobile hero video: native muted inline autoplay + native looping.
+  // This is the primary visual hero; do not gate it on Reduce Motion or Save-Data.
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const tryPlayMobileHero = () => {
+    if (!mobileHeroVideo || !mobileHeroQuery.matches) return;
+    mobileHeroVideo.muted = true;
+    mobileHeroVideo.defaultMuted = true;
+    mobileHeroVideo.playsInline = true;
+    mobileHeroVideo.loop = true;
+    const attempt = mobileHeroVideo.play();
+    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+  };
+  if (mobileHeroVideo) {
+    mobileHeroVideo.addEventListener('loadedmetadata', tryPlayMobileHero);
+    mobileHeroVideo.addEventListener('canplay', tryPlayMobileHero);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tryPlayMobileHero();
+    });
+    window.addEventListener('pageshow', tryPlayMobileHero);
+    mobileHeroQuery.addEventListener?.('change', tryPlayMobileHero);
+    tryPlayMobileHero();
+  }
 
-  // Desktop hero video is loaded only on desktop and only when motion is allowed.
-  // Mobile keeps its own optimized background; the rest of the page stays shared.
+  // Desktop hero video is loaded only on desktop.
   const desktopHeroVideo = $('#desktopHeroVideo');
   const desktopHeroQuery = window.matchMedia('(min-width: 761px)');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const syncDesktopHeroVideo = () => {
     if (!desktopHeroVideo) return;
     const shouldPlay = desktopHeroQuery.matches &&
       !reducedMotionQuery.matches &&
       navigator.connection?.saveData !== true;
-
     if (shouldPlay) {
       if (!desktopHeroVideo.getAttribute('src')) {
         desktopHeroVideo.src = desktopHeroVideo.dataset.desktopSrc;
         desktopHeroVideo.load();
       }
-      const playAttempt = desktopHeroVideo.play();
-      if (playAttempt && typeof playAttempt.catch === 'function') {
-        playAttempt.catch(() => desktopHeroVideo.classList.add('is-static'));
-      }
+      const attempt = desktopHeroVideo.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
     } else {
       desktopHeroVideo.pause();
       if (desktopHeroVideo.hasAttribute('src')) {
@@ -112,93 +127,6 @@
   syncDesktopHeroVideo();
   desktopHeroQuery.addEventListener?.('change', syncDesktopHeroVideo);
   reducedMotionQuery.addEventListener?.('change', syncDesktopHeroVideo);
-  navigator.connection?.addEventListener?.('change', syncDesktopHeroVideo);
-  const HERO_LOOP_FADE_MS = 420;
-  let heroLoopCover = null;
-  let heroLoopTransitioning = false;
-  let heroLoopTimer = 0;
-
-  const heroVideoAllowed = () => (
-    mobileHeroQuery.matches &&
-    !reducedMotionQuery.matches &&
-    navigator.connection?.saveData !== true
-  );
-
-  const prepareHeroLoop = () => {
-    if (!mobileHeroVideo || heroLoopCover) return;
-    heroLoopCover = document.createElement('div');
-    heroLoopCover.className = 'hero-loop-cover';
-    heroLoopCover.setAttribute('aria-hidden', 'true');
-    heroLoopCover.style.backgroundImage = `url("${mobileHeroVideo.poster}")`;
-    mobileHeroVideo.parentElement?.insertBefore(heroLoopCover, mobileHeroVideo.nextSibling);
-
-    // Disable the browser's instant native loop so we can mask the seek with the poster.
-    mobileHeroVideo.loop = false;
-
-    const revealNextPass = async () => {
-      if (!heroLoopTransitioning || !heroVideoAllowed()) return;
-      try {
-        // Seek while the poster fully covers the video, then wait for playback to resume.
-        mobileHeroVideo.currentTime = 0.04;
-        await mobileHeroVideo.play();
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(() => {
-            heroLoopCover?.classList.remove('is-visible');
-            window.setTimeout(() => { heroLoopTransitioning = false; }, HERO_LOOP_FADE_MS + 80);
-          });
-        });
-      } catch {
-        // If a browser refuses the scripted restart, restore its native loop as a safe fallback.
-        mobileHeroVideo.loop = true;
-        heroLoopCover?.classList.remove('is-visible');
-        heroLoopTransitioning = false;
-      }
-    };
-
-    const beginLoopBridge = () => {
-      if (heroLoopTransitioning || !heroVideoAllowed()) return;
-      heroLoopTransitioning = true;
-      heroLoopCover?.classList.add('is-visible');
-      window.clearTimeout(heroLoopTimer);
-      heroLoopTimer = window.setTimeout(revealNextPass, HERO_LOOP_FADE_MS);
-    };
-
-    mobileHeroVideo.addEventListener('timeupdate', () => {
-      const remaining = mobileHeroVideo.duration - mobileHeroVideo.currentTime;
-      if (Number.isFinite(remaining) && remaining <= 0.72) beginLoopBridge();
-    });
-    // Safety net for a late timeupdate on slower devices.
-    mobileHeroVideo.addEventListener('ended', beginLoopBridge);
-  };
-
-  const syncMobileHeroVideo = () => {
-    if (!mobileHeroVideo) return;
-    if (heroVideoAllowed()) {
-      prepareHeroLoop();
-      if (!mobileHeroVideo.getAttribute('src')) {
-        mobileHeroVideo.src = mobileHeroVideo.dataset.mobileSrc;
-        mobileHeroVideo.load();
-      }
-      mobileHeroVideo.loop = false;
-      const playAttempt = mobileHeroVideo.play();
-      if (playAttempt && typeof playAttempt.catch === 'function') {
-        playAttempt.catch(() => mobileHeroVideo.classList.add('is-static'));
-      }
-    } else {
-      window.clearTimeout(heroLoopTimer);
-      heroLoopTransitioning = false;
-      heroLoopCover?.classList.remove('is-visible');
-      mobileHeroVideo.pause();
-      if (mobileHeroVideo.hasAttribute('src')) {
-        mobileHeroVideo.removeAttribute('src');
-        mobileHeroVideo.load();
-      }
-    }
-  };
-  syncMobileHeroVideo();
-  mobileHeroQuery.addEventListener?.('change', syncMobileHeroVideo);
-  reducedMotionQuery.addEventListener?.('change', syncMobileHeroVideo);
-  navigator.connection?.addEventListener?.('change', syncMobileHeroVideo);
 
   // Reveal sections only when they enter the viewport. Content stays visible without JS.
   const revealItems = $$('.reveal');
