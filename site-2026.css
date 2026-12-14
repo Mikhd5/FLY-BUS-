@@ -2328,3 +2328,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     transition: none !important;
   }
 }
+
+.whatsapp-float.is-obscured {
+  opacity: 0;
+  transform: translateY(12px) scale(.92);
+  pointer-events: none;
+  box-shadow: none;
+}
+.parcel-illustration text {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .whatsapp-float { border-radius: 50%; }
+  .service-card__visual { width: 39%; }
+  .service-card--passenger .service-card__body { width: 65%; max-width: 65%; }
+}
