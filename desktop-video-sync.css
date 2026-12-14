@@ -1,7 +1,7 @@
 /* FLY BUS — full-bleed hero video on desktop, same full-screen treatment as mobile */
 .hero-mobile-media { display: none; }
 
-@media (min-width: 1025px) and (hover: hover) {
+@media (min-width: 761px) {
   .hero {
     position: relative;
     isolation: isolate;
