@@ -1,0 +1,73 @@
+/* FLY BUS — restrained desktop tone adjustment
+   Slightly deeper sage/stone surfaces; mobile palette remains untouched. */
+@media (min-width: 761px) {
+  :root {
+    --paper: #e9ede7;
+    --paper-2: #e2e8e0;
+    --white: #f1f2ec;
+    --line: #d3dbd1;
+  }
+
+  body { background: #e9ede7; }
+
+  .site-header {
+    background: rgba(235, 239, 231, .95);
+    border-bottom-color: rgba(48, 65, 58, .12);
+  }
+  .main-nav > a:not(.nav-cta) { color: #53645c; }
+
+  .service-intro,
+  .faq-section,
+  .routes-section { background: #e9ede7; }
+
+  .service-card {
+    background-color: #e2e8df;
+    border-color: #d2dbd0;
+    box-shadow: 0 9px 26px rgba(39, 57, 49, .07);
+  }
+  .service-card--passenger {
+    background: linear-gradient(125deg, #e1e9df 0%, #dce5dc 100%);
+  }
+  .service-card--parcel {
+    background: linear-gradient(125deg, #e8e7dc 0%, #e0e5dc 100%);
+  }
+
+  .booking-section,
+  .booking-section .booking-grid {
+    background: #dfe7dd;
+  }
+  .booking-card {
+    background: #f0f1eb;
+    border-color: #d3ddd1;
+    box-shadow: 0 20px 48px rgba(39, 57, 49, .11);
+  }
+  .field input, .field select, .field textarea {
+    background: #e9ede6;
+    border-color: #d5ded2;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    background: #f4f5ef;
+  }
+
+  .comfort-section { background: #e1e8df; }
+  .about-section { background: #dce5db; }
+  .route-panel {
+    background: linear-gradient(130deg, #e4eae1, #dce5db);
+    border-color: #d1dbd0;
+  }
+  .city-list span {
+    background: rgba(241, 243, 236, .86);
+    border-color: #d2dcd0;
+  }
+
+  .section-heading > p,
+  .booking-aside > p,
+  .comfort-copy > p,
+  .about-content > p:not(.about-lead),
+  .faq-heading > p { color: #5f6e65; }
+
+  .final-cta {
+    background: linear-gradient(115deg, #263b3b 0%, #203434 100%);
+  }
+  .site-footer { background: #202f31; }
+}
