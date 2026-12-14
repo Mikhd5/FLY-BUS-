@@ -161,7 +161,14 @@
     });
 
     mobileHeroRetry?.addEventListener('click', playMobileHero);
-    $('.hero')?.addEventListener('pointerdown', event => {
+    const heroSection = $('.hero');
+    heroSection?.addEventListener('pointerdown', event => {
+      if (event.target.closest('a, button, input, select, textarea')) return;
+      if (mobileHeroVideo.paused) playMobileHero();
+    }, { passive: true });
+
+    // iOS Safari: make the first native touch an explicit playback gesture.
+    heroSection?.addEventListener('touchstart', event => {
       if (event.target.closest('a, button, input, select, textarea')) return;
       if (mobileHeroVideo.paused) playMobileHero();
     }, { passive: true });
