@@ -1917,3 +1917,6 @@ main, section, header, footer, .container, .hero-grid, .booking-grid,
 @media (prefers-reduced-motion: reduce) {
   .hero-loop-cover { transition: none; }
 }
+
+.hero-mobile-video { position: relative; z-index: 0; }
+.hero-mobile-shade { z-index: 2; }
