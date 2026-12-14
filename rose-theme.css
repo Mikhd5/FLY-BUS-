@@ -1,0 +1,216 @@
+/* FLY BUS — warm blush art direction
+   Inspired by the client's #ecbcb4 reference. The stronger rose is used
+   as a brand surface, balanced with warm ivory and soft graphite. */
+:root {
+  --navy: #443839;
+  --navy-deep: #352b2d;
+  --ink: #463a3b;
+  --muted: #7d6e6e;
+  --muted-2: #a09290;
+  --teal: #a97872;
+  --teal-dark: #95645e;
+  --teal-soft: #f3e3df;
+  --paper: #fbf7f5;
+  --paper-2: #f6ece9;
+  --white: #fffdfb;
+  --line: #eadbd7;
+  --rose: #ecbcb4;
+  --rose-light: #f6e5e1;
+  --rose-pale: #fcf5f2;
+  --rose-mid: #e4b7af;
+  --rose-deep: #95645e;
+  --shadow-soft: 0 14px 36px rgba(89, 61, 59, .065);
+  --shadow-card: 0 22px 54px rgba(89, 61, 59, .09);
+  color-scheme: light;
+}
+
+html { background: var(--paper); }
+body { background: var(--paper); color: var(--ink); }
+::selection { color: #443536; background: #f0cfc9; }
+:focus-visible { outline: 2px solid #a97872; outline-offset: 3px; }
+
+/* Loading and navigation */
+.preloader { background: #fbf5f2; }
+.preloader__track { background: #efdeda; }
+.preloader__track span { background: #a97872; }
+.preloader p { color: #8d7774; }
+.site-header { background: rgba(253, 249, 247, .94); border-bottom-color: rgba(92, 67, 66, .10); }
+.site-header.is-scrolled { box-shadow: 0 6px 22px rgba(83, 58, 57, .07); }
+.main-nav > a:not(.nav-cta) { color: #776766; }
+.main-nav > a:not(.nav-cta):hover { color: #8f5e59; }
+.nav-cta {
+  border-color: #95645e;
+  background: #95645e;
+  color: #fffdfb;
+  box-shadow: 0 7px 18px rgba(149, 100, 94, .16);
+}
+.nav-cta:hover { background: #80524e; border-color: #80524e; box-shadow: 0 10px 24px rgba(149, 100, 94, .21); }
+.menu-toggle { border-color: #eadbd7; background: #fffaf8; }
+.menu-toggle span { background: #574647; }
+
+/* Buttons and links */
+.button-primary {
+  color: #fffdfb;
+  background: #95645e;
+  border-color: #95645e;
+  box-shadow: 0 8px 20px rgba(149, 100, 94, .18);
+}
+.button-primary:hover { background: #80524e; border-color: #80524e; box-shadow: 0 12px 26px rgba(149, 100, 94, .22); }
+.button-dark { color: #fffdfb; background: #514345; border-color: #514345; }
+.button-dark:hover { background: #3e3335; border-color: #3e3335; }
+.button-light { color: #674b49; background: #fbefec; border-color: #fbefec; }
+.button-light:hover { color: #543c3a; background: #fff8f6; border-color: #fff8f6; }
+.text-link { color: #95645e; }
+.text-link:hover { color: #754944; }
+.eyebrow { color: #986a64; }
+.eyebrow-dot { background: #c58f87; }
+
+/* Desktop hero */
+.hero {
+  background:
+    radial-gradient(ellipse at 86% 16%, rgba(236, 188, 180, .34), transparent 34%),
+    linear-gradient(118deg, #fdf9f7 0%, #f8efec 55%, #f3e3df 100%);
+  color: var(--ink);
+}
+.hero:before { background: #c7948c; opacity: .48; }
+.hero .eyebrow { color: #96645f; }
+.hero h1 { color: #443638; }
+.hero h1 em { color: #a16d67; }
+.hero-lead { color: #736466; }
+.hero-footnote { color: #877779; }
+.check-mark { border-color: #d7b6b0; color: #95645e; }
+.hero-photo-wrap { background: #ecd9d4; box-shadow: 0 26px 58px rgba(91, 61, 60, .14); }
+.hero-photo { filter: saturate(.82) contrast(1.015); }
+.photo-shade { background: linear-gradient(180deg, rgba(42, 31, 31, .01) 42%, rgba(42, 31, 31, .34) 100%); }
+.hero-route-card { border-color: rgba(235, 218, 213, .98); background: rgba(255, 253, 251, .97); box-shadow: 0 15px 34px rgba(91, 61, 60, .13); }
+.route-card-icon { color: #95645e; background: #f5e6e2; }
+.hero-route-card small { color: #978582; }
+.hero-route-card strong { color: #514143; }
+.hero-bottom { color: #8f7e7b; }
+.hero-bottom-line { background: #e1c4be; }
+
+/* Service cards */
+.service-intro { background: #fdf9f7; }
+.section-heading h2, .booking-aside h2, .comfort-copy h2, .about-title h2, .faq-heading h2 { color: #473a3b; }
+.section-heading > p { color: #817271; }
+.service-card { border-color: #ecdeda; background: #fffaf8; box-shadow: 0 8px 24px rgba(90, 62, 60, .045); }
+.service-card:hover { border-color: #dfc3bd; box-shadow: 0 20px 46px rgba(90, 62, 60, .10); }
+.service-card--passenger { background: linear-gradient(130deg, #f9eeeb 0%, #f3e1dd 100%); }
+.service-card--parcel { background: linear-gradient(130deg, #fbf5f1 0%, #f3e9e4 100%); }
+.service-number { color: #9c8580; }
+.service-icon { border-color: rgba(169, 120, 114, .20); color: #94645e; background: rgba(255, 253, 251, .76); }
+.service-card h3 { color: #493b3c; }
+.service-card p { color: #7b6c6b; }
+.arrow-link { color: #95645e; }
+.arrow-link:hover { color: #754944; }
+.parcel-box--back { background: #e9c9c1; }
+.parcel-box--front { background: #f0d7d0; }
+.parcel-box--front span { color: #95645e; }
+
+/* Booking form */
+.booking-section {
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(236, 188, 180, .34), transparent 36%),
+    linear-gradient(135deg, #f7eae6 0%, #fbf3f0 54%, #f5e7e3 100%);
+}
+.booking-aside h2 { color: #493b3c; }
+.booking-aside > p { color: #796a69; }
+.booking-point > span { border-color: #e5c9c3; color: #95645e; background: rgba(255,253,251,.72); }
+.booking-point strong { color: #554345; }
+.booking-point small { color: #91817e; }
+.direct-contact { border-top-color: #e8d2cd; }
+.direct-contact-icon { background: #f0dcd7; color: #95645e; }
+.direct-contact small { color: #958481; }
+.direct-contact a { color: #4b3b3d; }
+.booking-card { border-color: #ecdeda; background: #fffdfb; box-shadow: 0 22px 54px rgba(91, 61, 60, .105); }
+.booking-card-head h3 { color: #493b3d; }
+.form-kicker, .form-step { color: #947f7b; }
+.form-step i { color: #b57d75; }
+.form-tabs { background: #f6eae7; }
+.form-tab { color: #826f6d; }
+.form-tab:hover { color: #674b49; }
+.form-tab.is-active { color: #684744; border-color: #ead8d3; background: #fffdfb; box-shadow: 0 4px 12px rgba(91, 61, 60, .075); }
+.form-section-title { color: #514143; }
+.form-section-title > span { color: #95645e; background: #f6e8e4; }
+.field > span { color: #746363; }
+.field > span small { color: #a59490; }
+.field input, .field select, .field textarea { border-color: #eadbd7; color: #4a3c3d; background: #fdf9f7; }
+.field input::placeholder, .field textarea::placeholder { color: #ac9b97; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #bc8e87; background: #fffdfb; box-shadow: 0 0 0 4px rgba(185, 133, 125, .14); }
+.form-privacy { color: #a08f8b; }
+.form-feedback { border-color: #e5d0ca; color: #70504c; background: #f8eeeb; }
+.copy-request { color: #95645e; }
+
+/* Routes and comfort */
+.routes-section { background: #fdf9f7; }
+.route-panel { border-color: #eadbd7; background: linear-gradient(130deg, #faf0ed 0%, #f5e7e3 100%); box-shadow: 0 10px 28px rgba(91, 61, 60, .045); }
+.flag { background: #fffdfb; box-shadow: 0 4px 12px rgba(91, 61, 60, .06); }
+.country-head small { color: #9b8985; }
+.country-head h3 { color: #4d3e40; }
+.city-list span { border-color: #e8d5d0; color: #725b59; background: rgba(255,253,251,.84); }
+.city-list span:hover { border-color: #d6b3ac; background: #fffdfb; }
+.route-connector { color: #a17069; }
+.connector-line { background: linear-gradient(#e7cbc5, #c7948c); }
+.connector-icon { border-color: #e7cfc9; color: #95645e; background: #fffdfb; box-shadow: 0 5px 15px rgba(91, 61, 60, .075); }
+.connector-label, .route-note { color: #96847f; }
+.route-note span { color: #95645e; background: #f5e5e1; }
+.comfort-section { background: #f6ece9; }
+.video-frame { background: #433638; box-shadow: 0 22px 48px rgba(70, 48, 48, .14); }
+.video-tag { background: rgba(65, 47, 48, .62); }
+.media-caption { color: #9a8884; }
+.comfort-copy h2 { color: #493b3d; }
+.comfort-copy > p { color: #796a69; }
+.comfort-list > div { color: #5a4747; }
+.comfort-list-icon { color: #95645e; background: #eedbd6; }
+
+/* About, FAQ and conversion */
+.about-section { background: linear-gradient(125deg, #f1dcd7 0%, #f7e8e4 58%, #f4e3df 100%); }
+.about-title h2 { color: #49393b; }
+.about-lead { color: #5c4444; }
+.about-content > p:not(.about-lead) { color: #796765; }
+.about-cta .phone-link { color: #765653; }
+.faq-section { background: #fdf9f7; }
+.faq-heading h2 { color: #493b3d; }
+.faq-heading > p { color: #817271; }
+.faq-list { border-top-color: #eadbd7; }
+.faq-list details { border-bottom-color: #eadbd7; }
+.faq-list summary { color: #574648; }
+.faq-list summary span { background: #f4e5e1; }
+.faq-list details[open] summary span { background: #eddbd6; }
+.faq-list summary span:before, .faq-list summary span:after { background: #95645e; }
+.faq-list details p { color: #7d6d6c; }
+.final-cta { background: linear-gradient(115deg, #604b4c 0%, #4b3a3d 100%); color: #fffdfb; }
+.final-cta h2 { color: #fffdfb; }
+.final-cta h2 em { color: #efc8c0; }
+.final-cta p { color: rgba(255, 249, 247, .78); }
+.final-cta .button-light { color: #674b49; background: #f8e9e5; border-color: #f8e9e5; }
+.final-cta .button-light:hover { color: #523c3d; background: #fff6f3; }
+.site-footer { background: #403436; color: #fff9f7; }
+.footer-note { color: rgba(255, 249, 247, .68); }
+.footer-contact small { color: #e4bcb5; }
+.footer-social a { color: rgba(255, 249, 247, .76); }
+.footer-bottom { border-color: rgba(255, 249, 247, .16); color: rgba(255, 249, 247, .55); }
+.footer-bottom a { color: rgba(255, 249, 247, .86); }
+.whatsapp-float { background: #63796f; box-shadow: 0 9px 25px rgba(48, 43, 42, .20); }
+.whatsapp-float:hover { background: #4f665c; }
+
+/* Keep mobile cinematic road footage; harmonize controls and all lower sections. */
+@media (max-width: 1040px) {
+  .main-nav { background: rgba(253, 249, 247, .985); }
+}
+@media (max-width: 760px) {
+  .site-header { background: linear-gradient(180deg, rgba(48, 36, 37, .52), rgba(48, 36, 37, 0)); }
+  .hero { background-color: #443536; }
+  .hero-mobile-media { background: #443536; }
+  .hero-mobile-video { filter: saturate(.82) contrast(.98); }
+  .hero-mobile-shade { background: linear-gradient(180deg, rgba(34, 24, 26, .24) 0%, rgba(34, 24, 26, .08) 27%, rgba(34, 24, 26, .42) 57%, rgba(34, 24, 26, .86) 100%); }
+  .main-nav { background: rgba(253, 249, 247, .99); }
+  .menu-toggle { border-color: rgba(255,255,255,.55); background: rgba(255,253,251,.94); }
+  .booking-section { background: linear-gradient(140deg, #f6e8e4 0%, #fbf2ef 100%); }
+  .routes-section, .faq-section, .service-intro { background: #fdf9f7; }
+  .comfort-section { background: #f6ece9; }
+  .about-section { background: #f4e2de; }
+  .final-cta { background: linear-gradient(145deg, #604b4c 0%, #4b3a3d 100%); }
+  .site-footer { background: #403436; }
+  .whatsapp-float { background: #63796f; }
+}
