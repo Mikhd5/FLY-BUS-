@@ -70,6 +70,46 @@
   observeWhatsAppOverlap();
   window.addEventListener('resize', observeWhatsAppOverlap, { passive: true });
 
+  // Swap only the passenger card photo after its optimized generated WebP is assembled.
+  // Keep the existing image as a visual fallback until the new asset is fully decoded.
+  const generatedPassengerImage = $('img[data-generated-passenger-photo]');
+  if (generatedPassengerImage) {
+    let generatedPhotoRequested = false;
+    const loadGeneratedPassengerPhoto = async () => {
+      if (generatedPhotoRequested) return;
+      generatedPhotoRequested = true;
+      try {
+        const partPaths = Array.from({ length: 13 }, (_, index) =>
+          `./assets/passenger-photo-part-${String(index + 1).padStart(2, '0')}.txt`
+        );
+        const parts = await Promise.all(partPaths.map(async path => {
+          const response = await fetch(path, { cache: 'force-cache' });
+          if (!response.ok) throw new Error(`Photo segment unavailable: ${path}`);
+          return response.text();
+        }));
+        const imageSource = `data:image/webp;base64,${parts.join('').trim()}`;
+        const decodedImage = new Image();
+        decodedImage.src = imageSource;
+        await decodedImage.decode();
+        generatedPassengerImage.src = imageSource;
+      } catch {
+        // Preserve the original real transport photo if any asset segment or decoder fails.
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const passengerPhotoObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          passengerPhotoObserver.disconnect();
+          loadGeneratedPassengerPhoto();
+        }
+      }, { rootMargin: '220px 0px', threshold: 0.01 });
+      passengerPhotoObserver.observe(generatedPassengerImage);
+    } else {
+      loadGeneratedPassengerPhoto();
+    }
+  }
+
   // Header elevation on scroll.
   const header = $('.site-header');
   const updateHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
