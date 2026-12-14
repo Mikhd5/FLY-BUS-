@@ -76,11 +76,39 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
-  // Mobile hero video: autoplay is native; offer a one-tap recovery if iOS blocks it.
+  // Mobile hero video: try 1440p first, then fall back to the high-bitrate 1080p
+  // encode on devices whose decoder cannot handle the larger stream.
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
   const mobileHeroRetry = $('#heroVideoRetry');
   let mobileHeroHasPlayed = false;
+  let mobileHeroUsingFallback = false;
+  let mobileHeroFallbackPending = false;
+
+  const showMobileHeroRetry = () => {
+    if (mobileHeroRetry) mobileHeroRetry.hidden = false;
+  };
+  const hideMobileHeroRetry = () => {
+    if (mobileHeroRetry) mobileHeroRetry.hidden = true;
+  };
+
+  const switchMobileHeroToFallback = () => {
+    if (!mobileHeroVideo || mobileHeroUsingFallback || mobileHeroFallbackPending) {
+      showMobileHeroRetry();
+      return;
+    }
+    const fallbackSrc = mobileHeroVideo.dataset.fallbackSrc;
+    if (!fallbackSrc) {
+      showMobileHeroRetry();
+      return;
+    }
+    mobileHeroFallbackPending = true;
+    mobileHeroUsingFallback = true;
+    mobileHeroVideo.src = fallbackSrc;
+    mobileHeroVideo.load();
+    mobileHeroFallbackPending = false;
+    playMobileHero();
+  };
 
   const playMobileHero = () => {
     if (!mobileHeroVideo || !mobileHeroQuery.matches || document.hidden) return;
@@ -90,14 +118,24 @@
     mobileHeroVideo.loop = true;
     mobileHeroVideo.autoplay = true;
 
-    // Keep the play() call synchronous with taps so Safari accepts the user gesture.
-    const attempt = mobileHeroVideo.play();
-    if (attempt && typeof attempt.then === 'function') {
-      attempt.then(() => {
-        if (mobileHeroRetry) mobileHeroRetry.hidden = true;
-      }).catch(() => {
-        if (mobileHeroRetry) mobileHeroRetry.hidden = false;
-      });
+    // Calling play() directly from the retry button keeps the Safari user gesture.
+    try {
+      const attempt = mobileHeroVideo.play();
+      if (attempt && typeof attempt.then === 'function') {
+        attempt.then(hideMobileHeroRetry).catch(error => {
+          if (error && error.name === 'NotSupportedError' && !mobileHeroUsingFallback) {
+            switchMobileHeroToFallback();
+          } else {
+            showMobileHeroRetry();
+          }
+        });
+      }
+    } catch (error) {
+      if (error && error.name === 'NotSupportedError' && !mobileHeroUsingFallback) {
+        switchMobileHeroToFallback();
+      } else {
+        showMobileHeroRetry();
+      }
     }
   };
 
@@ -110,21 +148,19 @@
 
     mobileHeroVideo.addEventListener('playing', () => {
       mobileHeroHasPlayed = true;
-      if (mobileHeroRetry) mobileHeroRetry.hidden = true;
+      hideMobileHeroRetry();
     });
     mobileHeroVideo.addEventListener('pause', () => {
-      if (mobileHeroHasPlayed && !document.hidden && mobileHeroQuery.matches && mobileHeroRetry) {
-        mobileHeroRetry.hidden = false;
+      if (mobileHeroHasPlayed && !document.hidden && mobileHeroQuery.matches) {
+        showMobileHeroRetry();
       }
     });
     mobileHeroVideo.addEventListener('error', () => {
-      if (!document.hidden && mobileHeroQuery.matches && mobileHeroRetry) {
-        mobileHeroRetry.hidden = false;
-      }
+      if (!mobileHeroUsingFallback) switchMobileHeroToFallback();
+      else showMobileHeroRetry();
     });
 
     mobileHeroRetry?.addEventListener('click', playMobileHero);
-    // A tap on empty hero space is also a valid gesture-based recovery.
     $('.hero')?.addEventListener('pointerdown', event => {
       if (event.target.closest('a, button, input, select, textarea')) return;
       if (mobileHeroVideo.paused) playMobileHero();
@@ -136,7 +172,13 @@
       if (!document.hidden) playMobileHero();
     });
     window.addEventListener('pageshow', playMobileHero);
-    mobileHeroQuery.addEventListener?.('change', playMobileHero);
+    mobileHeroQuery.addEventListener?.('change', () => {
+      if (mobileHeroQuery.matches) playMobileHero();
+      else {
+        mobileHeroVideo.pause();
+        hideMobileHeroRetry();
+      }
+    });
     playMobileHero();
   }
 
