@@ -38,25 +38,37 @@
   $$('#mainNav a').forEach(link => link.addEventListener('click', closeMenu));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 
-  // Keep the floating WhatsApp control out of the way of important content.
-  // It disappears only while the lower-right tap zone is occupied by a card or form.
+  // Keep the floating WhatsApp control out of the way of the exact lower-right tap zone.
   const whatsappFloat = $('.whatsapp-float');
-  const overlapTargets = $('.service-card, .booking-card, .route-panel, .video-frame, .faq-list, .final-cta');
-  if (whatsappFloat && overlapTargets.length && 'IntersectionObserver' in window) {
+  const overlapTargets = $$('.service-card, .booking-grid, .route-panel, .video-frame, .faq-grid, .final-cta-inner');
+  let overlapObserver = null;
+  const observeWhatsAppOverlap = () => {
+    if (!whatsappFloat || !overlapTargets.length || !('IntersectionObserver' in window)) return;
+    overlapObserver?.disconnect();
+
+    const buttonRect = whatsappFloat.getBoundingClientRect();
+    const padding = 8;
+    const top = Math.max(0, buttonRect.top - padding);
+    const right = Math.max(0, window.innerWidth - buttonRect.right - padding);
+    const bottom = Math.max(0, window.innerHeight - buttonRect.bottom - padding);
+    const left = Math.max(0, buttonRect.left - padding);
     const visibleOverlapTargets = new Set();
-    const overlapObserver = new IntersectionObserver(entries => {
+
+    overlapObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) visibleOverlapTargets.add(entry.target);
         else visibleOverlapTargets.delete(entry.target);
       });
       whatsappFloat.classList.toggle('is-obscured', visibleOverlapTargets.size > 0);
     }, {
-      // Watch the bottom-right part of the viewport where the floating action sits.
-      rootMargin: '-60% 0px 0px -60%',
+      rootMargin: `-${top}px -${right}px -${bottom}px -${left}px`,
       threshold: 0
     });
+
     overlapTargets.forEach(target => overlapObserver.observe(target));
-  }
+  };
+  observeWhatsAppOverlap();
+  window.addEventListener('resize', observeWhatsAppOverlap, { passive: true });
 
   // Header elevation on scroll.
   const header = $('.site-header');
