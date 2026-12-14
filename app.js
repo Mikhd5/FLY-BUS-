@@ -76,28 +76,68 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
-  // Mobile hero video: native muted inline autoplay + native looping.
-  // This is the primary visual hero; do not gate it on Reduce Motion or Save-Data.
+  // Mobile hero video: autoplay is native; offer a one-tap recovery if iOS blocks it.
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
-  const tryPlayMobileHero = () => {
-    if (!mobileHeroVideo || !mobileHeroQuery.matches) return;
+  const mobileHeroRetry = $('#heroVideoRetry');
+  let mobileHeroHasPlayed = false;
+
+  const playMobileHero = () => {
+    if (!mobileHeroVideo || !mobileHeroQuery.matches || document.hidden) return;
     mobileHeroVideo.muted = true;
     mobileHeroVideo.defaultMuted = true;
     mobileHeroVideo.playsInline = true;
     mobileHeroVideo.loop = true;
+    mobileHeroVideo.autoplay = true;
+
+    // Keep the play() call synchronous with taps so Safari accepts the user gesture.
     const attempt = mobileHeroVideo.play();
-    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    if (attempt && typeof attempt.then === 'function') {
+      attempt.then(() => {
+        if (mobileHeroRetry) mobileHeroRetry.hidden = true;
+      }).catch(() => {
+        if (mobileHeroRetry) mobileHeroRetry.hidden = false;
+      });
+    }
   };
+
   if (mobileHeroVideo) {
-    mobileHeroVideo.addEventListener('loadedmetadata', tryPlayMobileHero);
-    mobileHeroVideo.addEventListener('canplay', tryPlayMobileHero);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) tryPlayMobileHero();
+    mobileHeroVideo.muted = true;
+    mobileHeroVideo.defaultMuted = true;
+    mobileHeroVideo.playsInline = true;
+    mobileHeroVideo.loop = true;
+    mobileHeroVideo.autoplay = true;
+
+    mobileHeroVideo.addEventListener('playing', () => {
+      mobileHeroHasPlayed = true;
+      if (mobileHeroRetry) mobileHeroRetry.hidden = true;
     });
-    window.addEventListener('pageshow', tryPlayMobileHero);
-    mobileHeroQuery.addEventListener?.('change', tryPlayMobileHero);
-    tryPlayMobileHero();
+    mobileHeroVideo.addEventListener('pause', () => {
+      if (mobileHeroHasPlayed && !document.hidden && mobileHeroQuery.matches && mobileHeroRetry) {
+        mobileHeroRetry.hidden = false;
+      }
+    });
+    mobileHeroVideo.addEventListener('error', () => {
+      if (!document.hidden && mobileHeroQuery.matches && mobileHeroRetry) {
+        mobileHeroRetry.hidden = false;
+      }
+    });
+
+    mobileHeroRetry?.addEventListener('click', playMobileHero);
+    // A tap on empty hero space is also a valid gesture-based recovery.
+    $('.hero')?.addEventListener('pointerdown', event => {
+      if (event.target.closest('a, button, input, select, textarea')) return;
+      if (mobileHeroVideo.paused) playMobileHero();
+    }, { passive: true });
+
+    mobileHeroVideo.addEventListener('loadedmetadata', playMobileHero);
+    mobileHeroVideo.addEventListener('canplay', playMobileHero);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) playMobileHero();
+    });
+    window.addEventListener('pageshow', playMobileHero);
+    mobileHeroQuery.addEventListener?.('change', playMobileHero);
+    playMobileHero();
   }
 
   // Desktop hero video is loaded only on desktop.
