@@ -23,8 +23,8 @@
   <link rel="preload" as="image" href="./flybus-hero.webp" fetchpriority="high">
   <link rel="preload" as="image" href="./flybus-mobile-poster.jpg" media="(max-width: 760px)" fetchpriority="high">
   <link rel="stylesheet" href="site-clean-2026.css?v=20261214-6">
-  <link rel="stylesheet" href="desktop-video-sync.css?v=20261214-1">
-  <link rel="stylesheet" href="desktop-tone.css?v=20261214-1">
+  <link rel="stylesheet" href="desktop-video-sync.css?v=20261214-2">
+  <link rel="stylesheet" href="desktop-tone.css?v=20261214-1">\n  <link rel="stylesheet" href="video-gallery.css?v=20261214-1">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -242,14 +242,34 @@
     <section class="comfort-section section-pad" id="comfort">
       <div class="container comfort-grid">
         <div class="comfort-media reveal">
-          <div class="video-frame">
-            <video controls playsinline preload="none" poster="./flybus-interior.webp" aria-label="Відео автомобіля та салону FLY BUS">
-              <source src="./flybus-real-ride.mp4" type="video/mp4">
-              Ваш браузер не підтримує відтворення відео.
-            </video>
-            <span class="video-tag">РЕАЛЬНЕ ВІДЕО FLY BUS</span>
+          <div class="video-gallery" id="flybusGallery" aria-roledescription="карусель" aria-label="Відеогалерея FLY BUS">
+            <div class="video-frame video-gallery__frame">
+              <video id="flybusGalleryVideo" controls playsinline preload="metadata" poster="./flybus-interior.webp" aria-label="Відео 1 з 3 — Про нас">
+                <source src="./flybus-gallery-01.mp4" type="video/mp4">
+                Ваш браузер не підтримує відтворення відео.
+              </video>
+              <span class="video-tag">РЕАЛЬНЕ ВІДЕО FLY BUS</span>
+              <button class="video-gallery__arrow video-gallery__arrow--prev" type="button" aria-label="Попереднє відео" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button class="video-gallery__arrow video-gallery__arrow--next" type="button" aria-label="Наступне відео">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div class="video-gallery__meta" aria-live="polite">
+              <div class="media-caption"><span id="flybusGalleryCount">01 / 03</span><span>УКРАЇНА — ПОЛЬЩА</span></div>
+              <h3 id="flybusGalleryTitle">Про нас</h3>
+              <p id="flybusGalleryDescription">FlyBus — твій комфортний шлях до Польщі 🇵🇱</p>
+              <div class="video-gallery__bottom">
+                <div class="video-gallery__dots" role="group" aria-label="Вибрати відео">
+                  <button type="button" class="is-active" data-gallery-index="0" aria-label="Відео 1" aria-pressed="true"></button>
+                  <button type="button" data-gallery-index="1" aria-label="Відео 2" aria-pressed="false"></button>
+                  <button type="button" data-gallery-index="2" aria-label="Відео 3" aria-pressed="false"></button>
+                </div>
+                <span class="video-gallery__hint">ОБЕРІТЬ ІСТОРІЮ FLY BUS</span>
+              </div>
+            </div>
           </div>
-          <div class="media-caption"><span>01 / НАШ ТРАНСПОРТ</span><span>Україна — Польща</span></div>
         </div>
         <div class="comfort-copy reveal reveal-delay">
           <span class="eyebrow">КОМФОРТ У ДОРОЗІ</span>
@@ -310,5 +330,5 @@
   <a class="whatsapp-float" href="https://wa.me/380971276927" target="_blank" rel="noopener" aria-label="Написати FLY BUS у WhatsApp"><svg class="whatsapp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3.5 20l1.2-4.4a8.2 8.2 0 1 1 15.5-3.9Z"/><path d="M8.2 7.8c.2-.5.5-.6.8-.6h.6c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4 0 .6l-.6.8c-.2.2-.2.4 0 .6.4.7 1.1 1.4 1.8 1.8.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.4-1.2.7-2 .5-1.1-.2-2.5-.9-3.8-2.1-1.4-1.3-2.3-2.8-2.5-3.9-.2-.8.1-1.4.4-1.7Z"/></svg><b>WhatsApp</b></a>
 
   <script src="app.js?v=20261214-4" defer></script>
-</body>
+  <script src="video-gallery.js?v=20261214-1" defer></script>\n</body>
 </html>
