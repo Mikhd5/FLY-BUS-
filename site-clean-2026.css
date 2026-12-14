@@ -177,7 +177,7 @@ h1 em, h2 em { color: var(--teal); font-style: normal; }
 .field textarea { min-height: 78px; resize: vertical; padding: 12px 13px; line-height: 1.5; }
 .field input::placeholder, .field textarea::placeholder { color: #a3afb0; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: #7fb4b2; background: #fff; box-shadow: 0 0 0 3px rgba(52,127,134,.1); }
-.field input:invalid:not(:placeholder-shown) { border-color: #d58e82; }
+.field input:invalid:not(:placeholder-shown):not([type="date"]) { border-color: #d58e82; }
 .button-submit { width: 100%; margin-top: 25px; }
 .form-privacy { margin: 12px 0 0; color: #96a2a3; text-align: center; font-size: 9px; line-height: 1.6; }
 .form-feedback { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #e9f3f0; color: #286970; font-size: 11px; line-height: 1.55; }
