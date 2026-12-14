@@ -1,0 +1,89 @@
+/* FLY BUS — refined motion system: subtle, purposeful, responsive */
+:root { --motion-ease: cubic-bezier(.22,.72,.18,1); }
+html { scroll-behavior:smooth; }
+.motion-progress {
+  position:fixed; z-index:9998; inset:0 auto auto 0; width:100%; height:2px;
+  pointer-events:none; transform-origin:left center; transform:scaleX(0);
+  background:linear-gradient(90deg,#9c7772,#d7aaa0,#7f9587);
+  box-shadow:0 0 12px rgba(156,119,114,.25);
+}
+html.motion-enabled .service-card,
+html.motion-enabled .booking-card,
+html.motion-enabled .route-panel,
+html.motion-enabled .video-gallery,
+html.motion-enabled .about-content,
+html.motion-enabled .final-cta-inner {
+  transition:transform .65s var(--motion-ease), box-shadow .65s var(--motion-ease), border-color .35s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .service-card { transform:translateY(0); }
+  .service-card:hover {
+    transform:translateY(-8px);
+    box-shadow:0 24px 54px rgba(47,62,54,.13);
+    border-color:rgba(156,119,114,.25);
+  }
+  .service-card__visual img {
+    transition:transform 1.1s var(--motion-ease), filter .7s ease;
+    will-change:transform;
+  }
+  .service-card:hover .service-card__visual img { transform:scale(1.055); filter:saturate(1.04); }
+  .brand img { transition:transform .55s var(--motion-ease); }
+  .brand:hover img { transform:scale(1.045) rotate(-1deg); }
+  .main-nav > a:not(.nav-cta) { position:relative; }
+  .main-nav > a:not(.nav-cta)::after {
+    content:""; position:absolute; left:0; right:0; bottom:-7px; height:1px;
+    background:currentColor; transform:scaleX(0); transform-origin:right;
+    transition:transform .35s var(--motion-ease);
+  }
+  .main-nav > a:not(.nav-cta):hover::after { transform:scaleX(1); transform-origin:left; }
+  .route-country li, .city-list span {
+    transition:transform .25s var(--motion-ease), background .25s ease, border-color .25s ease;
+  }
+  .route-country li:hover, .city-list span:hover {
+    transform:translateY(-3px); background:#fff; border-color:rgba(156,119,114,.35);
+  }
+}
+.button, .nav-cta, .form-tab, .text-link, .arrow-link {
+  transition:transform .28s var(--motion-ease), box-shadow .28s ease, color .25s ease, background .25s ease;
+}
+.button:active, .nav-cta:active, .form-tab:active { transform:scale(.975); }
+.button-primary { position:relative; overflow:hidden; isolation:isolate; }
+.button-primary::after {
+  content:""; position:absolute; z-index:-1; inset:-40% auto -40% -55%; width:35%;
+  transform:skewX(-22deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  transition:left .7s var(--motion-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  .button-primary:hover::after { left:125%; }
+  .booking-card:hover { box-shadow:0 28px 72px rgba(39,57,49,.16); }
+}
+.form-tab svg, .service-icon svg, .button-icon svg, .link-icon svg {
+  transition:transform .35s var(--motion-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  .form-tab:hover svg, .service-card:hover .service-icon svg { transform:translateY(-2px) scale(1.06); }
+  .text-link:hover .link-icon svg, .arrow-link:hover .link-icon svg { transform:translate(3px,-3px); }
+}
+.video-gallery__frame video { transform:scale(1.001); }
+.video-gallery__frame.is-changing video { filter:blur(1px); }
+.faq-list details summary span { transition:transform .3s var(--motion-ease), background .3s ease; }
+.faq-list details[open] summary span { transform:rotate(180deg); background:rgba(156,119,114,.13); }
+.whatsapp-float { transition:transform .35s var(--motion-ease), box-shadow .35s ease; }
+@media (hover:hover) and (pointer:fine) {
+  .whatsapp-float:hover { transform:translateY(-4px) scale(1.035); box-shadow:0 18px 34px rgba(39,57,49,.2); }
+}
+.motion-reveal {
+  opacity:0; transform:translateY(22px);
+  transition:opacity .72s var(--motion-ease), transform .72s var(--motion-ease);
+  transition-delay:var(--motion-delay,0ms);
+}
+.motion-reveal.is-in { opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .motion-reveal { opacity:1; transform:none; }
+}
