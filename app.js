@@ -38,6 +38,26 @@
   $$('#mainNav a').forEach(link => link.addEventListener('click', closeMenu));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 
+  // Keep the floating WhatsApp control out of the way of important content.
+  // It disappears only while the lower-right tap zone is occupied by a card or form.
+  const whatsappFloat = $('.whatsapp-float');
+  const overlapTargets = $('.service-card, .booking-card, .route-panel, .video-frame, .faq-list, .final-cta');
+  if (whatsappFloat && overlapTargets.length && 'IntersectionObserver' in window) {
+    const visibleOverlapTargets = new Set();
+    const overlapObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visibleOverlapTargets.add(entry.target);
+        else visibleOverlapTargets.delete(entry.target);
+      });
+      whatsappFloat.classList.toggle('is-obscured', visibleOverlapTargets.size > 0);
+    }, {
+      // Watch the bottom-right part of the viewport where the floating action sits.
+      rootMargin: '-60% 0px 0px -60%',
+      threshold: 0
+    });
+    overlapTargets.forEach(target => overlapObserver.observe(target));
+  }
+
   // Header elevation on scroll.
   const header = $('.site-header');
   const updateHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
