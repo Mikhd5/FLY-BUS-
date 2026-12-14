@@ -1,70 +1,72 @@
-/* FLY BUS — restrained desktop tone adjustment
-   Slightly deeper sage/stone surfaces; mobile palette remains untouched. */
+/* FLY BUS — calm desktop palette, deeper sage/stone surfaces.
+   Desktop/tablet only; mobile styling remains untouched. */
 @media (min-width: 761px) {
   :root {
-    --paper: #e9ede7;
-    --paper-2: #e2e8e0;
-    --white: #f1f2ec;
-    --line: #d3dbd1;
+    --paper: #dfe5dc;
+    --paper-2: #d7dfd6;
+    --white: #e8ece4;
+    --line: #c7d1c6;
   }
 
-  body { background: #e9ede7; }
+  body { background: #dfe5dc; }
 
   .site-header {
-    background: rgba(235, 239, 231, .95);
-    border-bottom-color: rgba(48, 65, 58, .12);
+    background: rgba(224, 231, 222, .97);
+    border-bottom-color: rgba(42, 59, 51, .15);
   }
-  .main-nav > a:not(.nav-cta) { color: #53645c; }
+  .main-nav > a:not(.nav-cta) { color: #4d5e55; }
 
   .service-intro,
   .faq-section,
-  .routes-section { background: #e9ede7; }
+  .routes-section { background: #dfe5dc; }
 
   .service-card {
-    background-color: #e2e8df;
-    border-color: #d2dbd0;
-    box-shadow: 0 9px 26px rgba(39, 57, 49, .07);
+    background-color: #d6dfd5;
+    border-color: #c8d3c7;
+    box-shadow: 0 10px 28px rgba(39, 57, 49, .09);
   }
   .service-card--passenger {
-    background: linear-gradient(125deg, #e1e9df 0%, #dce5dc 100%);
+    background: linear-gradient(125deg, #d6e0d4 0%, #ced9ce 100%);
   }
   .service-card--parcel {
-    background: linear-gradient(125deg, #e8e7dc 0%, #e0e5dc 100%);
+    background: linear-gradient(125deg, #deded2 0%, #d2dbd1 100%);
   }
 
   .booking-section,
   .booking-section .booking-grid {
-    background: #dfe7dd;
+    background: #d2ddd2;
   }
   .booking-card {
-    background: #f0f1eb;
-    border-color: #d3ddd1;
-    box-shadow: 0 20px 48px rgba(39, 57, 49, .11);
+    background: #e7ebe3;
+    border-color: #c8d4c7;
+    box-shadow: 0 20px 48px rgba(39, 57, 49, .13);
   }
   .field input, .field select, .field textarea {
-    background: #e9ede6;
-    border-color: #d5ded2;
+    color: #30433c;
+    background: #dce4da;
+    border-color: #c6d2c5;
   }
   .field input:focus, .field select:focus, .field textarea:focus {
-    background: #f4f5ef;
+    background: #edf0e9;
   }
 
-  .comfort-section { background: #e1e8df; }
-  .about-section { background: #dce5db; }
+  .comfort-section { background: #d6e0d5; }
+  .about-section { background: #cedacd; }
   .route-panel {
-    background: linear-gradient(130deg, #e4eae1, #dce5db);
-    border-color: #d1dbd0;
+    background: linear-gradient(130deg, #d9e1d6, #cedacd);
+    border-color: #c6d2c4;
   }
   .city-list span {
-    background: rgba(241, 243, 236, .86);
-    border-color: #d2dcd0;
+    color: #4b6256;
+    background: rgba(229, 234, 224, .9);
+    border-color: #c6d2c4;
   }
 
   .section-heading > p,
   .booking-aside > p,
   .comfort-copy > p,
   .about-content > p:not(.about-lead),
-  .faq-heading > p { color: #5f6e65; }
+  .faq-heading > p { color: #52635a; }
 
   .final-cta {
     background: linear-gradient(115deg, #263b3b 0%, #203434 100%);
