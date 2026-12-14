@@ -1386,3 +1386,33 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (min-width:761px) {
   .hero-video-retry { display:none !important; }
 }
+
+
+/* FIX: keep the mobile video above the hero background in Safari.
+   The previous negative stacking level hid the video behind the isolated hero. */
+@media (max-width:760px) {
+  .hero-mobile-media {
+    z-index:0 !important;
+    display:block;
+    visibility:visible;
+    opacity:1;
+  }
+  .hero-mobile-video {
+    z-index:0;
+    display:block;
+    visibility:visible;
+    opacity:1;
+  }
+  .hero-mobile-shade {
+    z-index:1;
+    pointer-events:none;
+  }
+  .hero-grid,
+  .hero-bottom {
+    position:relative;
+    z-index:2;
+  }
+  .hero-video-retry {
+    z-index:8;
+  }
+}
