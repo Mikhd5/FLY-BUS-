@@ -406,7 +406,7 @@ h1 em, h2 em { color: #74877d; font-style: normal; }
     min-height: 100svh;
     display: flex; align-items: flex-end;
     padding: 116px 0 27px;
-    background: #273b3b url("assets/flybus-mobile-poster.jpg") center 48% / cover no-repeat;
+    background: #273b3b url("./flybus-mobile-poster.jpg") center 48% / cover no-repeat;
     color: #fff;
   }
   .hero:before { display: none; }
