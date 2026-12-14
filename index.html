@@ -135,9 +135,9 @@
         <div class="booking-card reveal reveal-delay">
           <div class="booking-card-head">
             <div><span class="form-kicker">ЗАПОВНІТЬ ФОРМУ</span><h3>Нова заявка</h3></div>
-            <span class="form-step">FLY BUS <i>●</i></span>
+            <span class="form-step" aria-live="polite" aria-label="Заявка на поїздку">ПОЇЗДКА <i aria-hidden="true">●</i></span>
           </div>
-          <div class="form-tabs" role="tablist" aria-label="Тип заявки">
+          <div class="form-tabs" role="tablist" aria-label="Тип заявки" aria-orientation="horizontal">
             <button type="button" class="form-tab is-active" id="passengerTab" role="tab" aria-selected="true" aria-controls="passengerForm" data-form-tab="passenger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V16M3 16h18M6 16v2m12-2v2M6.5 10h11"/></svg> Поїздка</button>
             <button type="button" class="form-tab" id="parcelTab" role="tab" aria-selected="false" aria-controls="parcelForm" data-form-tab="parcel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></svg> Посилка</button>
           </div>
@@ -148,14 +148,14 @@
               <label class="field field-full"><span>Напрямок</span><select name="direction" id="passengerDirection" required><option value="Україна → Польща">Україна → Польща</option><option value="Польща → Україна">Польща → Україна</option></select></label>
               <label class="field"><span>Місто відправлення</span><select name="from" id="passengerFrom" required></select></label>
               <label class="field"><span>Місто прибуття</span><select name="to" id="passengerTo" required></select></label>
-              <label class="field"><span>Бажана дата</span><input type="date" name="date" id="passengerDate" required></label>
+              <label class="field field--date"><span>Дата поїздки</span><input type="date" name="date" id="passengerDate" required autocomplete="off" aria-label="Оберіть дату поїздки"></label>
               <label class="field"><span>Кількість пасажирів</span><select name="passengers" required><option value="1">1 пасажир</option><option value="2">2 пасажири</option><option value="3">3 пасажири</option><option value="4">4 пасажири</option><option value="5">5 пасажирів</option><option value="6">6 пасажирів</option></select></label>
             </div>
             <div class="form-section-title form-section-title--spaced"><span>02</span> Контактні дані</div>
             <div class="field-grid">
-              <label class="field"><span>Ваше ім’я</span><input type="text" name="name" placeholder="Як до Вас звертатися?" autocomplete="name" required minlength="2"></label>
-              <label class="field"><span>Номер телефону</span><input type="tel" name="phone" placeholder="+380..." autocomplete="tel" required></label>
-              <label class="field field-full"><span>Коментар <small>(необов’язково)</small></span><textarea name="comment" rows="3" placeholder="Багаж, побажання або додаткова інформація"></textarea></label>
+              <label class="field"><span>Ваше ім’я</span><input type="text" name="name" placeholder="Як до Вас звертатися?" autocomplete="name" required minlength="2" maxlength="80"></label>
+              <label class="field"><span>Номер телефону</span><input type="tel" name="phone" placeholder="+380..." autocomplete="tel" inputmode="tel" maxlength="24" required></label>
+              <label class="field field-full"><span>Коментар <small>(необов’язково)</small></span><textarea name="comment" rows="3" maxlength="500" placeholder="Багаж, побажання або додаткова інформація"></textarea></label>
             </div>
             <button class="button button-primary button-submit" type="submit">Підготувати заявку у WhatsApp <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
             <p class="form-privacy">Натискаючи кнопку, Ви відкриваєте WhatsApp із підготовленим повідомленням. Щоб заявка надійшла, потрібно натиснути «Надіслати» у WhatsApp.</p>
@@ -168,16 +168,16 @@
               <label class="field field-full"><span>Напрямок</span><select name="direction" id="parcelDirection" required><option value="Україна → Польща">Україна → Польща</option><option value="Польща → Україна">Польща → Україна</option></select></label>
               <label class="field"><span>Місто відправлення</span><select name="from" id="parcelFrom" required></select></label>
               <label class="field"><span>Місто отримання</span><select name="to" id="parcelTo" required></select></label>
-              <label class="field"><span>Орієнтовна вага</span><input type="text" name="weight" placeholder="Наприклад, 5 кг" required></label>
-              <label class="field"><span>Що у посилці?</span><input type="text" name="contents" placeholder="Короткий опис" required></label>
+              <label class="field"><span>Орієнтовна вага</span><input type="text" name="weight" placeholder="Наприклад, 5 кг" inputmode="decimal" maxlength="30" required></label>
+              <label class="field"><span>Що у посилці?</span><input type="text" name="contents" placeholder="Короткий опис" maxlength="180" required></label>
             </div>
             <div class="form-section-title form-section-title--spaced"><span>02</span> Відправник та отримувач</div>
             <div class="field-grid">
-              <label class="field"><span>Ім’я відправника</span><input type="text" name="sender" autocomplete="name" required></label>
-              <label class="field"><span>Телефон відправника</span><input type="tel" name="senderPhone" autocomplete="tel" placeholder="+380..." required></label>
-              <label class="field"><span>Ім’я отримувача</span><input type="text" name="recipient" required></label>
-              <label class="field"><span>Телефон отримувача</span><input type="tel" name="recipientPhone" placeholder="+48..." required></label>
-              <label class="field field-full"><span>Додаткова інформація <small>(необов’язково)</small></span><textarea name="comment" rows="3" placeholder="Розміри, особливості або побажання"></textarea></label>
+              <label class="field"><span>Ім’я відправника</span><input type="text" name="sender" autocomplete="name" maxlength="80" required></label>
+              <label class="field"><span>Телефон відправника</span><input type="tel" name="senderPhone" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+380..." required></label>
+              <label class="field"><span>Ім’я отримувача</span><input type="text" name="recipient" maxlength="80" required></label>
+              <label class="field"><span>Телефон отримувача</span><input type="tel" name="recipientPhone" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+48..." required></label>
+              <label class="field field-full"><span>Додаткова інформація <small>(необов’язково)</small></span><textarea name="comment" rows="3" maxlength="500" placeholder="Розміри, особливості або побажання"></textarea></label>
             </div>
             <button class="button button-primary button-submit" type="submit">Підготувати заявку у WhatsApp <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
             <p class="form-privacy">Вартість і можливість доставки підтвердить менеджер. Після відкриття WhatsApp натисніть «Надіслати».</p>
