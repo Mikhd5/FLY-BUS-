@@ -44,25 +44,86 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
-  // Load the vertical hero video only on mobile, only when motion is allowed,
-  // and only when the visitor has not enabled data saving.
+  // Mobile hero video: hide the hard loop cut behind a short poster fade.
+  // The poster is used as a visual bridge while the video seeks back to its first frame.
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const HERO_LOOP_FADE_MS = 420;
+  let heroLoopCover = null;
+  let heroLoopTransitioning = false;
+  let heroLoopTimer = 0;
+
+  const heroVideoAllowed = () => (
+    mobileHeroQuery.matches &&
+    !reducedMotionQuery.matches &&
+    navigator.connection?.saveData !== true
+  );
+
+  const prepareHeroLoop = () => {
+    if (!mobileHeroVideo || heroLoopCover) return;
+    heroLoopCover = document.createElement('div');
+    heroLoopCover.className = 'hero-loop-cover';
+    heroLoopCover.setAttribute('aria-hidden', 'true');
+    heroLoopCover.style.backgroundImage = `url("${mobileHeroVideo.poster}")`;
+    mobileHeroVideo.parentElement?.insertBefore(heroLoopCover, mobileHeroVideo.nextSibling);
+
+    // Disable the browser's instant native loop so we can mask the seek with the poster.
+    mobileHeroVideo.loop = false;
+
+    const revealNextPass = async () => {
+      if (!heroLoopTransitioning || !heroVideoAllowed()) return;
+      try {
+        // Seek while the poster fully covers the video, then wait for playback to resume.
+        mobileHeroVideo.currentTime = 0.04;
+        await mobileHeroVideo.play();
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            heroLoopCover?.classList.remove('is-visible');
+            window.setTimeout(() => { heroLoopTransitioning = false; }, HERO_LOOP_FADE_MS + 80);
+          });
+        });
+      } catch {
+        // If a browser refuses the scripted restart, restore its native loop as a safe fallback.
+        mobileHeroVideo.loop = true;
+        heroLoopCover?.classList.remove('is-visible');
+        heroLoopTransitioning = false;
+      }
+    };
+
+    const beginLoopBridge = () => {
+      if (heroLoopTransitioning || !heroVideoAllowed()) return;
+      heroLoopTransitioning = true;
+      heroLoopCover?.classList.add('is-visible');
+      window.clearTimeout(heroLoopTimer);
+      heroLoopTimer = window.setTimeout(revealNextPass, HERO_LOOP_FADE_MS);
+    };
+
+    mobileHeroVideo.addEventListener('timeupdate', () => {
+      const remaining = mobileHeroVideo.duration - mobileHeroVideo.currentTime;
+      if (Number.isFinite(remaining) && remaining <= 0.72) beginLoopBridge();
+    });
+    // Safety net for a late timeupdate on slower devices.
+    mobileHeroVideo.addEventListener('ended', beginLoopBridge);
+  };
+
   const syncMobileHeroVideo = () => {
     if (!mobileHeroVideo) return;
-    const saveData = navigator.connection?.saveData === true;
-    const shouldPlay = mobileHeroQuery.matches && !reducedMotionQuery.matches && !saveData;
-    if (shouldPlay) {
+    if (heroVideoAllowed()) {
+      prepareHeroLoop();
       if (!mobileHeroVideo.getAttribute('src')) {
         mobileHeroVideo.src = mobileHeroVideo.dataset.mobileSrc;
         mobileHeroVideo.load();
       }
+      mobileHeroVideo.loop = false;
       const playAttempt = mobileHeroVideo.play();
       if (playAttempt && typeof playAttempt.catch === 'function') {
         playAttempt.catch(() => mobileHeroVideo.classList.add('is-static'));
       }
     } else {
+      window.clearTimeout(heroLoopTimer);
+      heroLoopTransitioning = false;
+      heroLoopCover?.classList.remove('is-visible');
       mobileHeroVideo.pause();
       if (mobileHeroVideo.hasAttribute('src')) {
         mobileHeroVideo.removeAttribute('src');
