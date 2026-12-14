@@ -325,7 +325,7 @@
   }
 
   function openWhatsApp(message, feedback) {
-    const url = \`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}\`;
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     feedback.replaceChildren();
     feedback.classList.add('is-visible');
 
