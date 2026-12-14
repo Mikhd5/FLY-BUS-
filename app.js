@@ -184,12 +184,14 @@
     revealItems.forEach(item => item.classList.add('is-visible'));
   }
 
-  // Set sensible date minimums using the visitor's local date.
-  const now = new Date();
-  const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  ['#passengerDate'].forEach(selector => {
-    const input = $(selector);
-    if (input) input.min = localToday;
+  // Booking forms: local date limits, route selectors, accessible tabs and validation.
+  const dateInputs = $$('input[type="date"]');
+  const currentDate = new Date();
+  const localToday = new Date(currentDate.getTime() - currentDate.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+  dateInputs.forEach(input => {
+    input.min = localToday;
   });
 
   function fillCityPair(direction, fromSelect, toSelect) {
@@ -197,7 +199,7 @@
     const toCities = direction === 'Україна → Польща' ? PL_CITIES : UA_CITIES;
     const previousFrom = fromSelect.value;
     const previousTo = toSelect.value;
-    const addOptions = (select, cities, preferred) => {
+    const replaceOptions = (select, cities, preferred) => {
       select.replaceChildren();
       cities.forEach(city => {
         const option = document.createElement('option');
@@ -205,13 +207,12 @@
         option.textContent = city;
         select.append(option);
       });
-      if (cities.includes(preferred)) select.value = preferred;
+      select.value = cities.includes(preferred) ? preferred : cities[0];
     };
-    addOptions(fromSelect, fromCities, previousFrom || fromCities[0]);
-    addOptions(toSelect, toCities, previousTo || toCities[0]);
+    replaceOptions(fromSelect, fromCities, previousFrom);
+    replaceOptions(toSelect, toCities, previousTo);
   }
 
-  // Keep the city lists consistent with the direction in both forms.
   const routePairs = [
     { direction: $('#passengerDirection'), from: $('#passengerFrom'), to: $('#passengerTo') },
     { direction: $('#parcelDirection'), from: $('#parcelFrom'), to: $('#parcelTo') }
@@ -222,59 +223,156 @@
     pair.direction.addEventListener('change', () => fillCityPair(pair.direction.value, pair.from, pair.to));
   });
 
-  // Switch between passenger and parcel request forms.
+  // Keep the tab controls usable by touch, mouse and keyboard.
   const tabs = $$('[data-form-tab]');
   const panels = $$('[data-form-panel]');
-  function activateForm(name) {
+  const formStep = $('.form-step');
+  const formNames = ['passenger', 'parcel'];
+
+  function activateForm(name, focusTab = false) {
+    if (!formNames.includes(name)) return;
     tabs.forEach(tab => {
       const active = tab.dataset.formTab === name;
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
+      if (active && focusTab) tab.focus();
     });
-    panels.forEach(panel => { panel.hidden = panel.dataset.formPanel !== name; });
+    panels.forEach(panel => {
+      panel.hidden = panel.dataset.formPanel !== name;
+    });
+    if (formStep) {
+      formStep.innerHTML = name === 'passenger'
+        ? 'ПОЇЗДКА <i aria-hidden="true">●</i>'
+        : 'ПОСИЛКА <i aria-hidden="true">●</i>';
+      formStep.setAttribute('aria-label', name === 'passenger' ? 'Заявка на поїздку' : 'Заявка на доставку посилки');
+    }
   }
-  activateForm('passenger');
-  tabs.forEach(tab => tab.addEventListener('click', () => activateForm(tab.dataset.formTab)));
-  $$('[data-booking-tab]').forEach(link => link.addEventListener('click', () => activateForm(link.dataset.bookingTab)));
 
-  const line = (label, value) => value ? `${label}: ${value}` : null;
-  const formatDate = value => value ? new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${value}T00:00:00`)) : value;
+  activateForm('passenger');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activateForm(tab.dataset.formTab));
+    tab.addEventListener('keydown', event => {
+      const currentIndex = formNames.indexOf(tab.dataset.formTab);
+      let nextIndex = currentIndex;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % formNames.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex + formNames.length - 1) % formNames.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = formNames.length - 1;
+      else return;
+      event.preventDefault();
+      activateForm(formNames[nextIndex], true);
+    });
+  });
+  $$('[data-booking-tab]').forEach(link => {
+    link.addEventListener('click', () => activateForm(link.dataset.bookingTab));
+  });
+
+  const line = (label, value) => {
+    const cleanValue = String(value ?? '').trim();
+    return cleanValue ? ${label}: ${cleanValue} : null;
+  };
+  const formatDate = value => value
+    ? new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      .format(new Date(${value}T12:00:00))
+    : '';
+
+  // HTML's required attribute accepts whitespace. Phone numbers are additionally
+  // checked for 7–15 digits while still allowing international formatting.
+  const requiredTextFields = $$('[data-form-panel] input[required], [data-form-panel] textarea[required]');
+  requiredTextFields.forEach(input => {
+    const validate = () => {
+      const value = input.value.trim();
+      if (!value) {
+        input.setCustomValidity('Будь ласка, заповніть це поле.');
+        return;
+      }
+      if (input.type === 'tel') {
+        const digits = value.replace(/\D/g, '');
+        input.setCustomValidity(
+          digits.length >= 7 && digits.length <= 15
+            ? ''
+            : 'Вкажіть коректний номер: від 7 до 15 цифр.'
+        );
+        return;
+      }
+      input.setCustomValidity('');
+    };
+    input.addEventListener('input', validate);
+    input.addEventListener('blur', validate);
+  });
+
+  function validateForm(form) {
+    requiredTextFields
+      .filter(input => form.contains(input))
+      .forEach(input => input.dispatchEvent(new Event('input', { bubbles: true })));
+    return form.reportValidity();
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const helper = document.createElement('textarea');
+    helper.value = text;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.opacity = '0';
+    helper.style.pointerEvents = 'none';
+    document.body.append(helper);
+    helper.select();
+    const copied = document.execCommand('copy');
+    helper.remove();
+    if (!copied) throw new Error('Clipboard copy was not available');
+  }
+
   function openWhatsApp(message, feedback) {
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const url = \`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}\`;
     feedback.replaceChildren();
     feedback.classList.add('is-visible');
 
     const status = document.createElement('p');
-    status.textContent = 'Повідомлення підготовлено. Завершіть надсилання у WhatsApp.';
+    status.className = 'form-feedback__status';
+    status.textContent = 'Заявку підготовлено. Перевірте повідомлення та натисніть «Надіслати» у WhatsApp.';
+
     const openLink = document.createElement('a');
     openLink.href = url;
     openLink.target = '_blank';
-    openLink.rel = 'noopener';
-    openLink.textContent = 'Відкрити WhatsApp ще раз ↗';
+    openLink.rel = 'noopener noreferrer';
+    openLink.className = 'form-feedback__open';
+    openLink.textContent = 'Відкрити WhatsApp ↗';
+
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
     copyButton.className = 'copy-request';
     copyButton.textContent = 'Скопіювати текст заявки';
     copyButton.addEventListener('click', async () => {
+      copyButton.disabled = true;
       try {
-        await navigator.clipboard.writeText(message);
-        copyButton.textContent = 'Текст скопійовано ✓';
+        await copyText(message);
+        copyButton.textContent = 'Текст заявки скопійовано ✓';
       } catch {
-        copyButton.textContent = 'Скопіюйте текст із WhatsApp';
+        copyButton.textContent = 'Не вдалося скопіювати. Відкрийте WhatsApp.';
+      } finally {
+        copyButton.disabled = false;
       }
     });
     feedback.append(status, openLink, copyButton);
 
+    // Keep an explicit link as a reliable fallback if Safari blocks a new tab.
     const newWindow = window.open(url, '_blank');
-    if (newWindow) newWindow.opener = null;
+    if (newWindow) {
+      try { newWindow.opener = null; } catch { /* Cross-browser safety fallback. */ }
+    } else {
+      status.textContent = 'Safari не відкрив нову вкладку автоматично. Натисніть «Відкрити WhatsApp» нижче.';
+    }
   }
 
-  // Passenger request: one clear WhatsApp message with all selected details.
   const passengerForm = $('#passengerForm');
   passengerForm?.addEventListener('submit', event => {
     event.preventDefault();
-    if (!passengerForm.reportValidity()) return;
+    if (!validateForm(passengerForm)) return;
     const data = new FormData(passengerForm);
     const fields = [
       '🚐 НОВА ЗАЯВКА НА ПОЇЗДКУ — FLY BUS',
@@ -293,11 +391,10 @@
     openWhatsApp(fields.join('\n'), $('#passengerFeedback'));
   });
 
-  // Parcel request: sender and recipient details are kept together.
   const parcelForm = $('#parcelForm');
   parcelForm?.addEventListener('submit', event => {
     event.preventDefault();
-    if (!parcelForm.reportValidity()) return;
+    if (!validateForm(parcelForm)) return;
     const data = new FormData(parcelForm);
     const fields = [
       '📦 НОВА ЗАЯВКА НА ДОСТАВКУ ПОСИЛКИ — FLY BUS',
