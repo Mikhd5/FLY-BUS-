@@ -1141,3 +1141,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .form-tab:hover { transform:translateY(-1px); }
   .form-feedback__open:hover { background:#80534d; }
 }
+
+/* Preserve the rose focus treatment on controls after inline validation. */
+.field input[aria-invalid="false"]:focus,
+.field textarea[aria-invalid="false"]:focus {
+  border-color:#bc8e87;
+  background:#fffdfb;
+  box-shadow:0 0 0 4px rgba(185,133,125,.14);
+}
