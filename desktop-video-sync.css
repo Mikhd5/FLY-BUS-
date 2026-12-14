@@ -1,28 +1,80 @@
-/* FLY BUS — shared desktop/mobile hero media synchronization */
-.hero-desktop-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  opacity: 1;
-  transition: opacity .35s ease, transform .8s cubic-bezier(.2,.7,.2,1);
-}
-.hero-photo-wrap { isolation: isolate; }
-.hero-desktop-video.is-static { opacity: 0; }
-.hero-photo-wrap:hover .hero-desktop-video { transform: scale(1.02); }
+/* FLY BUS — full-bleed hero video on desktop, same full-screen treatment as mobile */
 .hero-mobile-media { display: none; }
 
-@media (min-width: 761px) {
-  .hero { color: #293a3d; }
-  .hero-mobile-media { display: none !important; }
-  .hero-photo-wrap { position: relative; }
-  .hero-desktop-video { z-index: 0; }
-  .photo-shade { z-index: 1; pointer-events: none; }
-  .hero-photo-caption { z-index: 2; }
+@media (min-width: 1025px) and (hover: hover) {
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: min(820px, calc(100svh - 94px));
+    padding: clamp(78px, 8vh, 112px) 0 34px;
+    overflow: hidden;
+    color: #fff;
+    background: #222b2b;
+  }
+  .hero-mobile-media {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: #222b2b;
+  }
+  .hero-mobile-video { display: none !important; }
+  .hero-desktop-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    opacity: 1;
+  }
+  .hero-mobile-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(20, 25, 27, .78) 0%, rgba(20, 25, 27, .58) 42%, rgba(20, 25, 27, .18) 100%),
+      linear-gradient(180deg, rgba(20, 25, 27, .18) 0%, rgba(20, 25, 27, .04) 44%, rgba(20, 25, 27, .48) 100%);
+  }
+  .hero-glow { display: none; }
+  .hero-grid {
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: center;
+  }
+  .hero-copy {
+    max-width: 720px;
+    padding: 22px 0 34px;
+  }
+  .hero .eyebrow { color: rgba(255,255,255,.82); }
+  .hero h1 {
+    max-width: 760px;
+    color: #fff;
+    font-size: clamp(54px, 5.2vw, 82px);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .hero h1 em { color: #efc1b9; }
+  .hero-lead { max-width: 560px; color: rgba(255,255,255,.86); }
+  .hero-actions .text-link { color: #fff; }
+  .hero-footnote { color: rgba(255,255,255,.78); }
+  .check-mark { color: #f0c7bf; border-color: rgba(255,255,255,.5); }
+  .hero-bottom {
+    z-index: 2;
+    margin-top: auto;
+    color: rgba(255,255,255,.76);
+  }
+  .hero-bottom-line { background: rgba(255,255,255,.45); }
+}
+
+/* Medium/tablet layouts retain the existing split hero; phone keeps its own full-bleed video. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .hero-desktop-video { display: none !important; }
 }
 @media (max-width: 760px) {
   .hero-desktop-video { display: none !important; }
-  .hero-mobile-media { display: block; }
 }
