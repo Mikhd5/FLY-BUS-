@@ -270,11 +270,11 @@
 
   const line = (label, value) => {
     const cleanValue = String(value ?? '').trim();
-    return cleanValue ? ${label}: ${cleanValue} : null;
+    return cleanValue ? label + ': ' + cleanValue : null;
   };
   const formatDate = value => value
     ? new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })
-      .format(new Date(${value}T12:00:00))
+      .format(new Date(value + 'T12:00:00'))
     : '';
 
   // HTML's required attribute accepts whitespace. Phone numbers are additionally
