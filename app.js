@@ -76,72 +76,65 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
-  // Mobile hero video: try 1440p first, then fall back to the high-bitrate 1080p
-  // encode on devices whose decoder cannot handle the larger stream.
+  // Mobile hero video: autoplay first, then expose a reliable user-gesture recovery.
   const mobileHeroVideo = $('#mobileHeroVideo');
   const mobileHeroQuery = window.matchMedia('(max-width: 760px)');
   const mobileHeroRetry = $('#heroVideoRetry');
   let mobileHeroHasPlayed = false;
-  let mobileHeroUsingFallback = false;
-  let mobileHeroFallbackPending = false;
+  let mobileHeroAttempt = 0;
 
-  const showMobileHeroRetry = () => {
-    if (mobileHeroRetry) mobileHeroRetry.hidden = false;
+  const setMobileHeroRetry = (message) => {
+    if (!mobileHeroRetry) return;
+    const label = mobileHeroRetry.querySelector('span');
+    if (label && message) label.textContent = message;
+    mobileHeroRetry.hidden = false;
   };
   const hideMobileHeroRetry = () => {
     if (mobileHeroRetry) mobileHeroRetry.hidden = true;
   };
 
-  const switchMobileHeroToFallback = () => {
-    if (!mobileHeroVideo || mobileHeroUsingFallback || mobileHeroFallbackPending) {
-      showMobileHeroRetry();
-      return;
-    }
-    const fallbackSrc = mobileHeroVideo.dataset.fallbackSrc;
-    if (!fallbackSrc) {
-      showMobileHeroRetry();
-      return;
-    }
-    mobileHeroFallbackPending = true;
-    mobileHeroUsingFallback = true;
-    mobileHeroVideo.src = fallbackSrc;
-    mobileHeroVideo.load();
-    mobileHeroFallbackPending = false;
-    playMobileHero();
-  };
-
   const playMobileHero = () => {
     if (!mobileHeroVideo || !mobileHeroQuery.matches || document.hidden) return;
+
+    // Set both HTML attributes and DOM properties for iOS Safari.
     mobileHeroVideo.muted = true;
     mobileHeroVideo.defaultMuted = true;
+    mobileHeroVideo.volume = 0;
     mobileHeroVideo.playsInline = true;
     mobileHeroVideo.loop = true;
     mobileHeroVideo.autoplay = true;
+    mobileHeroVideo.setAttribute('muted', '');
+    mobileHeroVideo.setAttribute('playsinline', '');
+    mobileHeroVideo.setAttribute('webkit-playsinline', '');
 
-    // Calling play() directly from the retry button keeps the Safari user gesture.
+    const attemptId = ++mobileHeroAttempt;
     try {
       const attempt = mobileHeroVideo.play();
-      if (attempt && typeof attempt.then === 'function') {
-        attempt.then(hideMobileHeroRetry).catch(error => {
-          if (error && error.name === 'NotSupportedError' && !mobileHeroUsingFallback) {
-            switchMobileHeroToFallback();
-          } else {
-            showMobileHeroRetry();
-          }
+      if (attempt && typeof attempt.catch === 'function') {
+        attempt.catch(() => {
+          // Autoplay can be blocked by iOS settings/power mode; offer a real tap action.
+          setMobileHeroRetry('Торкніться, щоб запустити фонове відео');
         });
       }
     } catch (error) {
-      if (error && error.name === 'NotSupportedError' && !mobileHeroUsingFallback) {
-        switchMobileHeroToFallback();
-      } else {
-        showMobileHeroRetry();
-      }
+      setMobileHeroRetry('Торкніться, щоб запустити фонове відео');
     }
+
+    // Do not infer playback from the play() promise. Confirm that video time advances.
+    window.setTimeout(() => {
+      if (attemptId !== mobileHeroAttempt || !mobileHeroVideo || document.hidden) return;
+      const isActuallyPlaying = !mobileHeroVideo.paused &&
+        mobileHeroVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        mobileHeroVideo.currentTime > 0.12;
+      if (isActuallyPlaying) hideMobileHeroRetry();
+      else setMobileHeroRetry('Торкніться, щоб запустити фонове відео');
+    }, 3500);
   };
 
   if (mobileHeroVideo) {
     mobileHeroVideo.muted = true;
     mobileHeroVideo.defaultMuted = true;
+    mobileHeroVideo.volume = 0;
     mobileHeroVideo.playsInline = true;
     mobileHeroVideo.loop = true;
     mobileHeroVideo.autoplay = true;
@@ -150,35 +143,35 @@
       mobileHeroHasPlayed = true;
       hideMobileHeroRetry();
     });
+    mobileHeroVideo.addEventListener('timeupdate', () => {
+      if (!mobileHeroVideo.paused && mobileHeroVideo.currentTime > 0.12) hideMobileHeroRetry();
+    });
     mobileHeroVideo.addEventListener('pause', () => {
       if (mobileHeroHasPlayed && !document.hidden && mobileHeroQuery.matches) {
-        showMobileHeroRetry();
+        setMobileHeroRetry('Торкніться, щоб відновити фонове відео');
       }
     });
     mobileHeroVideo.addEventListener('error', () => {
-      if (!mobileHeroUsingFallback) switchMobileHeroToFallback();
-      else showMobileHeroRetry();
+      setMobileHeroRetry('Відео не завантажилося. Торкніться, щоб повторити');
     });
 
-    mobileHeroRetry?.addEventListener('click', playMobileHero);
+    mobileHeroRetry?.addEventListener('click', () => {
+      if (mobileHeroVideo.error) mobileHeroVideo.load();
+      playMobileHero();
+    });
+
     const heroSection = $('.hero');
     heroSection?.addEventListener('pointerdown', event => {
       if (event.target.closest('a, button, input, select, textarea')) return;
       if (mobileHeroVideo.paused) playMobileHero();
     }, { passive: true });
 
-    // iOS Safari: make the first native touch an explicit playback gesture.
-    heroSection?.addEventListener('touchstart', event => {
-      if (event.target.closest('a, button, input, select, textarea')) return;
-      if (mobileHeroVideo.paused) playMobileHero();
-    }, { passive: true });
-
-    mobileHeroVideo.addEventListener('loadedmetadata', playMobileHero);
-    mobileHeroVideo.addEventListener('canplay', playMobileHero);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) playMobileHero();
+      if (!document.hidden && mobileHeroQuery.matches && mobileHeroVideo.paused) playMobileHero();
     });
-    window.addEventListener('pageshow', playMobileHero);
+    window.addEventListener('pageshow', () => {
+      if (mobileHeroQuery.matches && mobileHeroVideo.paused) playMobileHero();
+    });
     mobileHeroQuery.addEventListener?.('change', () => {
       if (mobileHeroQuery.matches) playMobileHero();
       else {
