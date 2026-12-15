@@ -161,9 +161,13 @@
     });
 
     const heroSection = $('.hero');
-    heroSection?.addEventListener('pointerdown', event => {
+    const startMobileHeroFromGesture = event => {
       if (event.target.closest('a, button, input, select, textarea')) return;
       if (mobileHeroVideo.paused) playMobileHero();
+    };
+    heroSection?.addEventListener('touchstart', startMobileHeroFromGesture, { passive: true });
+    heroSection?.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch') startMobileHeroFromGesture(event);
     }, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
