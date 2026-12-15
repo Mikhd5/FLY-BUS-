@@ -78,3 +78,39 @@
 @media (max-width: 760px) {
   .hero-desktop-video { display: none !important; }
 }
+
+/* Mobile override must come AFTER the global desktop default above.
+   Keep the shared media wrapper visible on phones so the video can be seen. */
+@media (max-width: 760px) {
+  .hero-mobile-media {
+    display: block !important;
+    position: absolute;
+    z-index: 0 !important;
+    inset: 0;
+    visibility: visible;
+    opacity: 1;
+    overflow: hidden;
+    background: transparent;
+  }
+  .hero-mobile-video {
+    display: block !important;
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    visibility: visible;
+    opacity: 1;
+  }
+  .hero-mobile-shade {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero-grid,
+  .hero-bottom {
+    position: relative;
+    z-index: 2;
+  }
+}
