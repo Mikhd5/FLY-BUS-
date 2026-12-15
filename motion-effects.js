@@ -26,10 +26,12 @@
     '.video-gallery', '.comfort-copy', '.about-title', '.about-content',
     '.faq-heading', '.faq-list details', '.final-cta-inner'
   ];
-  const targets = [...new Set(groups.flatMap(selector => [...document.querySelectorAll(selector)]))];
+  // app.js already observes elements carrying .reveal. Do not animate those twice.
+  const targets = [...new Set(groups.flatMap(selector => [...document.querySelectorAll(selector)]))]
+    .filter(element => !element.classList.contains('reveal'));
   targets.forEach((element,index) => {
     element.classList.add('motion-reveal');
-    element.style.setProperty('--motion-delay', (index % 3) * 75 + 'ms');
+    element.style.setProperty('--motion-delay', (index % 3) * 65 + 'ms');
   });
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -37,7 +39,7 @@
       entry.target.classList.add('is-in');
       observer.unobserve(entry.target);
     });
-  },{threshold:.12,rootMargin:'0px 0px -35px 0px'});
+  }, { threshold: .12, rootMargin: '0px 0px -35px 0px' });
   targets.forEach(target => observer.observe(target));
 
   // Gentle pointer tilt only on larger screens; never on touch devices.

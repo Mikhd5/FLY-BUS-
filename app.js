@@ -18,25 +18,90 @@
   window.addEventListener('load', () => window.setTimeout(hidePreloader, 300), { once: true });
   window.setTimeout(hidePreloader, 1800);
 
-  // Mobile navigation.
+  // Accessible mobile navigation: one state controller for touch, keyboard and desktop breakpoints.
   const menuToggle = $('#menuToggle');
   const mainNav = $('#mainNav');
-  const closeMenu = () => {
+  const compactMenuQuery = window.matchMedia('(max-width: 980px)');
+  let menuOpen = false;
+
+  const menuLinks = () => mainNav
+    ? [...mainNav.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter(element => !element.hidden)
+    : [];
+
+  const setMenuOpen = (nextOpen, restoreFocus = false) => {
     if (!menuToggle || !mainNav) return;
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Відкрити меню');
-    mainNav.classList.remove('is-open');
-    document.body.classList.remove('menu-open');
+    const wasOpen = menuOpen;
+    const isOpen = compactMenuQuery.matches && Boolean(nextOpen);
+    menuOpen = isOpen;
+
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Закрити меню' : 'Відкрити меню');
+    mainNav.classList.toggle('is-open', isOpen);
+
+    const navIsHidden = compactMenuQuery.matches && !isOpen;
+    mainNav.toggleAttribute('inert', navIsHidden);
+    mainNav.setAttribute('aria-hidden', String(navIsHidden));
+
+    document.documentElement.classList.toggle('menu-open', isOpen);
+    document.body.classList.toggle('menu-open', isOpen);
+
+    if (isOpen && !wasOpen) {
+      window.requestAnimationFrame(() => {
+        if (menuOpen) menuLinks()[0]?.focus({ preventScroll: true });
+      });
+    } else if (!isOpen && wasOpen && restoreFocus) {
+      menuToggle.focus({ preventScroll: true });
+    }
   };
-  menuToggle?.addEventListener('click', () => {
-    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', String(!isOpen));
-    menuToggle.setAttribute('aria-label', isOpen ? 'Відкрити меню' : 'Закрити меню');
-    mainNav?.classList.toggle('is-open', !isOpen);
-    document.body.classList.toggle('menu-open', !isOpen);
-  });
-  $$('#mainNav a').forEach(link => link.addEventListener('click', closeMenu));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+
+  if (menuToggle && mainNav) {
+    setMenuOpen(false);
+    menuToggle.addEventListener('click', () => setMenuOpen(!menuOpen));
+
+    mainNav.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('click', event => {
+      if (!menuOpen) return;
+      if (mainNav.contains(event.target) || menuToggle.contains(event.target)) return;
+      setMenuOpen(false);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (!menuOpen) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false, true);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusTargets = [menuToggle, ...menuLinks()];
+      const first = focusTargets[0];
+      const last = focusTargets[focusTargets.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus({ preventScroll: true });
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus({ preventScroll: true });
+      } else if (!focusTargets.includes(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus({ preventScroll: true });
+      }
+    });
+
+    const syncMenuForBreakpoint = () => {
+      setMenuOpen(false);
+      const navIsHidden = compactMenuQuery.matches;
+      mainNav.toggleAttribute('inert', navIsHidden);
+      mainNav.setAttribute('aria-hidden', String(navIsHidden));
+    };
+    compactMenuQuery.addEventListener?.('change', syncMenuForBreakpoint);
+  }
 
   // Keep the floating WhatsApp control out of the way of the exact lower-right tap zone.
   const whatsappFloat = $('.whatsapp-float');
